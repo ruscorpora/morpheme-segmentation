@@ -47,6 +47,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--epochs", type=int, default=30, help="Number of training epochs for each fold")
     parser.add_argument("--top_k", type=int, default=1, help="Return k best valid Viterbi parsings; 1 keeps the original top-1 mode.")
     parser.add_argument(
+        "--save_char_log_probs", action="store_true",
+        help="Save BERT-like character log probabilities as a float32 .npz alongside the predictions.",
+    )
+    parser.add_argument(
         "--mode",
         type=str,
         default="random",
@@ -95,6 +99,8 @@ def get_fold_results_dir(args: argparse.Namespace) -> Path:
     )
     if args.top_k > 1:
         path = path / f"top_k_{args.top_k}"
+    if getattr(args, "save_char_log_probs", False):
+        path = path / "char_log_probs"
     path.mkdir(parents=True, exist_ok=True)
     return path
 

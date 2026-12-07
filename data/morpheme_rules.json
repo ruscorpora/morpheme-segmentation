@@ -1,0 +1,1573 @@
+{
+  "schema_version": 1,
+  "languages": {
+    "amh": {
+      "morpheme_types": [
+        "X"
+      ],
+      "initial_types": [
+        "X"
+      ],
+      "final_types": [
+        "X"
+      ],
+      "transitions": {
+        "X": [
+          "X"
+        ]
+      },
+      "counts": {
+        "words": 43169,
+        "morphemes": 89759,
+        "types": {
+          "X": 89759
+        },
+        "initial": {
+          "X": 43169
+        },
+        "final": {
+          "X": 43169
+        },
+        "transitions": {
+          "X": {
+            "X": 46590
+          }
+        }
+      }
+    },
+    "bel": {
+      "morpheme_types": [
+        "END",
+        "HYPN",
+        "LINK",
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "initial_types": [
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "final_types": [
+        "END",
+        "ROOT",
+        "SUFF"
+      ],
+      "transitions": {
+        "END": [],
+        "HYPN": [
+          "ROOT"
+        ],
+        "LINK": [
+          "PREF",
+          "ROOT"
+        ],
+        "PREF": [
+          "HYPN",
+          "LINK",
+          "PREF",
+          "ROOT",
+          "SUFF"
+        ],
+        "ROOT": [
+          "END",
+          "LINK",
+          "PREF",
+          "ROOT",
+          "SUFF"
+        ],
+        "SUFF": [
+          "END",
+          "LINK",
+          "PREF",
+          "ROOT",
+          "SUFF"
+        ]
+      },
+      "counts": {
+        "words": 28175,
+        "morphemes": 106128,
+        "types": {
+          "END": 12846,
+          "HYPN": 4,
+          "LINK": 984,
+          "PREF": 15567,
+          "ROOT": 29283,
+          "SUFF": 47444
+        },
+        "initial": {
+          "PREF": 15128,
+          "ROOT": 13046,
+          "SUFF": 1
+        },
+        "final": {
+          "END": 12846,
+          "ROOT": 773,
+          "SUFF": 14556
+        },
+        "transitions": {
+          "END": {},
+          "HYPN": {
+            "ROOT": 4
+          },
+          "LINK": {
+            "PREF": 44,
+            "ROOT": 940
+          },
+          "PREF": {
+            "HYPN": 4,
+            "LINK": 16,
+            "PREF": 348,
+            "ROOT": 15193,
+            "SUFF": 6
+          },
+          "ROOT": {
+            "END": 791,
+            "LINK": 815,
+            "PREF": 6,
+            "ROOT": 83,
+            "SUFF": 26815
+          },
+          "SUFF": {
+            "END": 12055,
+            "LINK": 153,
+            "PREF": 41,
+            "ROOT": 17,
+            "SUFF": 20622
+          }
+        }
+      }
+    },
+    "ces": {
+      "morpheme_types": [
+        "PREF",
+        "STEM",
+        "SUFF"
+      ],
+      "initial_types": [
+        "PREF",
+        "STEM"
+      ],
+      "final_types": [
+        "STEM",
+        "SUFF"
+      ],
+      "transitions": {
+        "PREF": [
+          "PREF",
+          "STEM"
+        ],
+        "STEM": [
+          "SUFF"
+        ],
+        "SUFF": [
+          "SUFF"
+        ]
+      },
+      "counts": {
+        "words": 34691,
+        "morphemes": 75762,
+        "types": {
+          "PREF": 6484,
+          "STEM": 34691,
+          "SUFF": 34587
+        },
+        "initial": {
+          "PREF": 6147,
+          "STEM": 28544
+        },
+        "final": {
+          "STEM": 6827,
+          "SUFF": 27864
+        },
+        "transitions": {
+          "PREF": {
+            "PREF": 337,
+            "STEM": 6147
+          },
+          "STEM": {
+            "SUFF": 27864
+          },
+          "SUFF": {
+            "SUFF": 6723
+          }
+        }
+      }
+    },
+    "dan": {
+      "morpheme_types": [
+        "END",
+        "LINK",
+        "PREF",
+        "ROOT",
+        "SUFF",
+        "X"
+      ],
+      "initial_types": [
+        "PREF",
+        "ROOT",
+        "X"
+      ],
+      "final_types": [
+        "END",
+        "ROOT",
+        "SUFF",
+        "X"
+      ],
+      "transitions": {
+        "END": [
+          "END",
+          "X"
+        ],
+        "LINK": [
+          "LINK",
+          "ROOT",
+          "SUFF",
+          "X"
+        ],
+        "PREF": [
+          "ROOT"
+        ],
+        "ROOT": [
+          "END",
+          "LINK",
+          "ROOT",
+          "SUFF",
+          "X"
+        ],
+        "SUFF": [
+          "LINK"
+        ],
+        "X": [
+          "END",
+          "LINK",
+          "ROOT",
+          "SUFF",
+          "X"
+        ]
+      },
+      "counts": {
+        "words": 636,
+        "morphemes": 1197,
+        "types": {
+          "END": 68,
+          "LINK": 81,
+          "PREF": 61,
+          "ROOT": 894,
+          "SUFF": 66,
+          "X": 27
+        },
+        "initial": {
+          "PREF": 61,
+          "ROOT": 565,
+          "X": 10
+        },
+        "final": {
+          "END": 56,
+          "ROOT": 504,
+          "SUFF": 65,
+          "X": 11
+        },
+        "transitions": {
+          "END": {
+            "END": 10,
+            "X": 2
+          },
+          "LINK": {
+            "LINK": 1,
+            "ROOT": 78,
+            "SUFF": 1,
+            "X": 1
+          },
+          "PREF": {
+            "ROOT": 61
+          },
+          "ROOT": {
+            "END": 54,
+            "LINK": 74,
+            "ROOT": 188,
+            "SUFF": 62,
+            "X": 12
+          },
+          "SUFF": {
+            "LINK": 1
+          },
+          "X": {
+            "END": 4,
+            "LINK": 5,
+            "ROOT": 2,
+            "SUFF": 3,
+            "X": 2
+          }
+        }
+      }
+    },
+    "eng": {
+      "morpheme_types": [
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "initial_types": [
+        "PREF",
+        "ROOT"
+      ],
+      "final_types": [
+        "ROOT",
+        "SUFF"
+      ],
+      "transitions": {
+        "PREF": [
+          "ROOT"
+        ],
+        "ROOT": [
+          "PREF",
+          "SUFF"
+        ],
+        "SUFF": [
+          "ROOT"
+        ]
+      },
+      "counts": {
+        "words": 54900,
+        "morphemes": 102642,
+        "types": {
+          "PREF": 8794,
+          "ROOT": 55022,
+          "SUFF": 38826
+        },
+        "initial": {
+          "PREF": 8779,
+          "ROOT": 46121
+        },
+        "final": {
+          "ROOT": 16181,
+          "SUFF": 38719
+        },
+        "transitions": {
+          "PREF": {
+            "ROOT": 8794
+          },
+          "ROOT": {
+            "PREF": 15,
+            "SUFF": 38826
+          },
+          "SUFF": {
+            "ROOT": 107
+          }
+        }
+      }
+    },
+    "evn": {
+      "morpheme_types": [
+        "STEM",
+        "SUFF"
+      ],
+      "initial_types": [
+        "STEM"
+      ],
+      "final_types": [
+        "STEM",
+        "SUFF"
+      ],
+      "transitions": {
+        "STEM": [
+          "SUFF"
+        ],
+        "SUFF": [
+          "SUFF"
+        ]
+      },
+      "counts": {
+        "words": 2876,
+        "morphemes": 7707,
+        "types": {
+          "STEM": 2876,
+          "SUFF": 4831
+        },
+        "initial": {
+          "STEM": 2876
+        },
+        "final": {
+          "STEM": 315,
+          "SUFF": 2561
+        },
+        "transitions": {
+          "STEM": {
+            "SUFF": 2561
+          },
+          "SUFF": {
+            "SUFF": 2270
+          }
+        }
+      }
+    },
+    "fas": {
+      "morpheme_types": [
+        "X"
+      ],
+      "initial_types": [
+        "X"
+      ],
+      "final_types": [
+        "X"
+      ],
+      "transitions": {
+        "X": [
+          "X"
+        ]
+      },
+      "counts": {
+        "words": 36040,
+        "morphemes": 76189,
+        "types": {
+          "X": 76189
+        },
+        "initial": {
+          "X": 36040
+        },
+        "final": {
+          "X": 36040
+        },
+        "transitions": {
+          "X": {
+            "X": 40149
+          }
+        }
+      }
+    },
+    "fra": {
+      "morpheme_types": [
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "initial_types": [
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "final_types": [
+        "ROOT",
+        "SUFF"
+      ],
+      "transitions": {
+        "PREF": [
+          "ROOT"
+        ],
+        "ROOT": [
+          "SUFF"
+        ],
+        "SUFF": [
+          "ROOT"
+        ]
+      },
+      "counts": {
+        "words": 12764,
+        "morphemes": 21322,
+        "types": {
+          "PREF": 1838,
+          "ROOT": 12764,
+          "SUFF": 6720
+        },
+        "initial": {
+          "PREF": 1838,
+          "ROOT": 10925,
+          "SUFF": 1
+        },
+        "final": {
+          "ROOT": 6045,
+          "SUFF": 6719
+        },
+        "transitions": {
+          "PREF": {
+            "ROOT": 1838
+          },
+          "ROOT": {
+            "SUFF": 6719
+          },
+          "SUFF": {
+            "ROOT": 1
+          }
+        }
+      }
+    },
+    "hin": {
+      "morpheme_types": [
+        "ROOT",
+        "SUFF"
+      ],
+      "initial_types": [
+        "ROOT",
+        "SUFF"
+      ],
+      "final_types": [
+        "ROOT",
+        "SUFF"
+      ],
+      "transitions": {
+        "ROOT": [
+          "SUFF"
+        ],
+        "SUFF": []
+      },
+      "counts": {
+        "words": 6620,
+        "morphemes": 7401,
+        "types": {
+          "ROOT": 6609,
+          "SUFF": 792
+        },
+        "initial": {
+          "ROOT": 6609,
+          "SUFF": 11
+        },
+        "final": {
+          "ROOT": 5828,
+          "SUFF": 792
+        },
+        "transitions": {
+          "ROOT": {
+            "SUFF": 781
+          },
+          "SUFF": {}
+        }
+      }
+    },
+    "hrv": {
+      "morpheme_types": [
+        "END",
+        "INTERFIX",
+        "PREF",
+        "STEM",
+        "SUFF"
+      ],
+      "initial_types": [
+        "INTERFIX",
+        "PREF",
+        "STEM",
+        "SUFF"
+      ],
+      "final_types": [
+        "END",
+        "SUFF"
+      ],
+      "transitions": {
+        "END": [
+          "SUFF"
+        ],
+        "INTERFIX": [
+          "STEM"
+        ],
+        "PREF": [
+          "INTERFIX",
+          "STEM"
+        ],
+        "STEM": [
+          "END",
+          "INTERFIX",
+          "SUFF"
+        ],
+        "SUFF": [
+          "END"
+        ]
+      },
+      "counts": {
+        "words": 12299,
+        "morphemes": 44291,
+        "types": {
+          "END": 12297,
+          "INTERFIX": 120,
+          "PREF": 7777,
+          "STEM": 12412,
+          "SUFF": 11685
+        },
+        "initial": {
+          "INTERFIX": 2,
+          "PREF": 7777,
+          "STEM": 4518,
+          "SUFF": 2
+        },
+        "final": {
+          "END": 12263,
+          "SUFF": 36
+        },
+        "transitions": {
+          "END": {
+            "SUFF": 34
+          },
+          "INTERFIX": {
+            "STEM": 120
+          },
+          "PREF": {
+            "INTERFIX": 3,
+            "STEM": 7774
+          },
+          "STEM": {
+            "END": 648,
+            "INTERFIX": 115,
+            "SUFF": 11649
+          },
+          "SUFF": {
+            "END": 11649
+          }
+        }
+      }
+    },
+    "ita": {
+      "morpheme_types": [
+        "CONNECTOR",
+        "INTERFIX",
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "initial_types": [
+        "INTERFIX",
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "final_types": [
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "transitions": {
+        "CONNECTOR": [
+          "PREF",
+          "ROOT"
+        ],
+        "INTERFIX": [
+          "PREF",
+          "ROOT",
+          "SUFF"
+        ],
+        "PREF": [
+          "CONNECTOR",
+          "INTERFIX",
+          "ROOT",
+          "SUFF"
+        ],
+        "ROOT": [
+          "INTERFIX",
+          "SUFF"
+        ],
+        "SUFF": [
+          "INTERFIX"
+        ]
+      },
+      "counts": {
+        "words": 8865,
+        "morphemes": 22027,
+        "types": {
+          "CONNECTOR": 26,
+          "INTERFIX": 1819,
+          "PREF": 2629,
+          "ROOT": 8695,
+          "SUFF": 8858
+        },
+        "initial": {
+          "INTERFIX": 16,
+          "PREF": 2622,
+          "ROOT": 6220,
+          "SUFF": 7
+        },
+        "final": {
+          "PREF": 3,
+          "ROOT": 413,
+          "SUFF": 8449
+        },
+        "transitions": {
+          "CONNECTOR": {
+            "PREF": 3,
+            "ROOT": 23
+          },
+          "INTERFIX": {
+            "PREF": 4,
+            "ROOT": 28,
+            "SUFF": 1787
+          },
+          "PREF": {
+            "CONNECTOR": 26,
+            "INTERFIX": 16,
+            "ROOT": 2424,
+            "SUFF": 160
+          },
+          "ROOT": {
+            "INTERFIX": 1378,
+            "SUFF": 6904
+          },
+          "SUFF": {
+            "INTERFIX": 409
+          }
+        }
+      }
+    },
+    "kan": {
+      "morpheme_types": [
+        "INTERFIX",
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "initial_types": [
+        "INTERFIX",
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "final_types": [
+        "ROOT",
+        "SUFF"
+      ],
+      "transitions": {
+        "INTERFIX": [
+          "ROOT",
+          "SUFF"
+        ],
+        "PREF": [
+          "ROOT",
+          "SUFF"
+        ],
+        "ROOT": [
+          "INTERFIX",
+          "SUFF"
+        ],
+        "SUFF": [
+          "INTERFIX",
+          "ROOT"
+        ]
+      },
+      "counts": {
+        "words": 25774,
+        "morphemes": 48888,
+        "types": {
+          "INTERFIX": 2540,
+          "PREF": 35,
+          "ROOT": 25770,
+          "SUFF": 20543
+        },
+        "initial": {
+          "INTERFIX": 18,
+          "PREF": 35,
+          "ROOT": 25658,
+          "SUFF": 63
+        },
+        "final": {
+          "ROOT": 6786,
+          "SUFF": 18988
+        },
+        "transitions": {
+          "INTERFIX": {
+            "ROOT": 2,
+            "SUFF": 2538
+          },
+          "PREF": {
+            "ROOT": 6,
+            "SUFF": 29
+          },
+          "ROOT": {
+            "INTERFIX": 1071,
+            "SUFF": 17913
+          },
+          "SUFF": {
+            "INTERFIX": 1451,
+            "ROOT": 104
+          }
+        }
+      }
+    },
+    "kat": {
+      "morpheme_types": [
+        "X"
+      ],
+      "initial_types": [
+        "X"
+      ],
+      "final_types": [
+        "X"
+      ],
+      "transitions": {
+        "X": [
+          "X"
+        ]
+      },
+      "counts": {
+        "words": 710,
+        "morphemes": 2207,
+        "types": {
+          "X": 2207
+        },
+        "initial": {
+          "X": 710
+        },
+        "final": {
+          "X": 710
+        },
+        "transitions": {
+          "X": {
+            "X": 1497
+          }
+        }
+      }
+    },
+    "mal": {
+      "morpheme_types": [
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "initial_types": [
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "final_types": [
+        "ROOT",
+        "SUFF"
+      ],
+      "transitions": {
+        "PREF": [
+          "ROOT",
+          "SUFF"
+        ],
+        "ROOT": [
+          "SUFF"
+        ],
+        "SUFF": [
+          "PREF",
+          "ROOT"
+        ]
+      },
+      "counts": {
+        "words": 33479,
+        "morphemes": 55184,
+        "types": {
+          "PREF": 123,
+          "ROOT": 33565,
+          "SUFF": 21496
+        },
+        "initial": {
+          "PREF": 117,
+          "ROOT": 33162,
+          "SUFF": 200
+        },
+        "final": {
+          "ROOT": 12292,
+          "SUFF": 21187
+        },
+        "transitions": {
+          "PREF": {
+            "ROOT": 100,
+            "SUFF": 23
+          },
+          "ROOT": {
+            "SUFF": 21273
+          },
+          "SUFF": {
+            "PREF": 6,
+            "ROOT": 303
+          }
+        }
+      }
+    },
+    "mar": {
+      "morpheme_types": [
+        "INTERFIX",
+        "ROOT",
+        "SUFF"
+      ],
+      "initial_types": [
+        "ROOT",
+        "SUFF"
+      ],
+      "final_types": [
+        "ROOT",
+        "SUFF"
+      ],
+      "transitions": {
+        "INTERFIX": [
+          "SUFF"
+        ],
+        "ROOT": [
+          "INTERFIX",
+          "SUFF"
+        ],
+        "SUFF": [
+          "INTERFIX"
+        ]
+      },
+      "counts": {
+        "words": 32981,
+        "morphemes": 57962,
+        "types": {
+          "INTERFIX": 5653,
+          "ROOT": 32796,
+          "SUFF": 19513
+        },
+        "initial": {
+          "ROOT": 32796,
+          "SUFF": 185
+        },
+        "final": {
+          "ROOT": 13511,
+          "SUFF": 19470
+        },
+        "transitions": {
+          "INTERFIX": {
+            "SUFF": 5653
+          },
+          "ROOT": {
+            "INTERFIX": 5610,
+            "SUFF": 13675
+          },
+          "SUFF": {
+            "INTERFIX": 43
+          }
+        }
+      }
+    },
+    "nbl": {
+      "morpheme_types": [
+        "X"
+      ],
+      "initial_types": [
+        "X"
+      ],
+      "final_types": [
+        "X"
+      ],
+      "transitions": {
+        "X": [
+          "X"
+        ]
+      },
+      "counts": {
+        "words": 6959,
+        "morphemes": 24008,
+        "types": {
+          "X": 24008
+        },
+        "initial": {
+          "X": 6959
+        },
+        "final": {
+          "X": 6959
+        },
+        "transitions": {
+          "X": {
+            "X": 17049
+          }
+        }
+      }
+    },
+    "pol": {
+      "morpheme_types": [
+        "PREF",
+        "STEM",
+        "SUFF"
+      ],
+      "initial_types": [
+        "PREF",
+        "STEM"
+      ],
+      "final_types": [
+        "STEM",
+        "SUFF"
+      ],
+      "transitions": {
+        "PREF": [
+          "PREF",
+          "STEM"
+        ],
+        "STEM": [
+          "SUFF"
+        ],
+        "SUFF": [
+          "SUFF"
+        ]
+      },
+      "counts": {
+        "words": 59970,
+        "morphemes": 139543,
+        "types": {
+          "PREF": 10671,
+          "STEM": 59970,
+          "SUFF": 68902
+        },
+        "initial": {
+          "PREF": 10189,
+          "STEM": 49781
+        },
+        "final": {
+          "STEM": 7975,
+          "SUFF": 51995
+        },
+        "transitions": {
+          "PREF": {
+            "PREF": 482,
+            "STEM": 10189
+          },
+          "STEM": {
+            "SUFF": 51995
+          },
+          "SUFF": {
+            "SUFF": 16907
+          }
+        }
+      }
+    },
+    "rus": {
+      "morpheme_types": [
+        "END",
+        "HYPN",
+        "LINK",
+        "POST",
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "initial_types": [
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "final_types": [
+        "END",
+        "POST",
+        "PREF",
+        "ROOT",
+        "SUFF"
+      ],
+      "transitions": {
+        "END": [
+          "END",
+          "HYPN",
+          "POST",
+          "ROOT",
+          "SUFF"
+        ],
+        "HYPN": [
+          "LINK",
+          "PREF",
+          "ROOT",
+          "SUFF"
+        ],
+        "LINK": [
+          "HYPN",
+          "LINK",
+          "PREF",
+          "ROOT",
+          "SUFF"
+        ],
+        "POST": [],
+        "PREF": [
+          "END",
+          "HYPN",
+          "LINK",
+          "PREF",
+          "ROOT",
+          "SUFF"
+        ],
+        "ROOT": [
+          "END",
+          "HYPN",
+          "LINK",
+          "POST",
+          "PREF",
+          "ROOT",
+          "SUFF"
+        ],
+        "SUFF": [
+          "END",
+          "HYPN",
+          "LINK",
+          "PREF",
+          "ROOT",
+          "SUFF"
+        ]
+      },
+      "counts": {
+        "words": 60516,
+        "morphemes": 249451,
+        "types": {
+          "END": 47292,
+          "HYPN": 538,
+          "LINK": 6978,
+          "POST": 7804,
+          "PREF": 40332,
+          "ROOT": 70030,
+          "SUFF": 76477
+        },
+        "initial": {
+          "PREF": 34916,
+          "ROOT": 25596,
+          "SUFF": 4
+        },
+        "final": {
+          "END": 39460,
+          "POST": 7804,
+          "PREF": 1,
+          "ROOT": 4474,
+          "SUFF": 8777
+        },
+        "transitions": {
+          "END": {
+            "END": 1,
+            "HYPN": 34,
+            "POST": 7720,
+            "ROOT": 1,
+            "SUFF": 76
+          },
+          "HYPN": {
+            "LINK": 2,
+            "PREF": 48,
+            "ROOT": 480,
+            "SUFF": 8
+          },
+          "LINK": {
+            "HYPN": 81,
+            "LINK": 1,
+            "PREF": 1442,
+            "ROOT": 5442,
+            "SUFF": 12
+          },
+          "POST": {},
+          "PREF": {
+            "END": 4,
+            "HYPN": 99,
+            "LINK": 18,
+            "PREF": 3654,
+            "ROOT": 36515,
+            "SUFF": 41
+          },
+          "ROOT": {
+            "END": 3301,
+            "HYPN": 269,
+            "LINK": 5842,
+            "POST": 84,
+            "PREF": 234,
+            "ROOT": 1864,
+            "SUFF": 53962
+          },
+          "SUFF": {
+            "END": 43986,
+            "HYPN": 55,
+            "LINK": 1115,
+            "PREF": 38,
+            "ROOT": 132,
+            "SUFF": 22374
+          }
+        }
+      }
+    },
+    "sah": {
+      "morpheme_types": [
+        "HYPN",
+        "STEM",
+        "SUFF"
+      ],
+      "initial_types": [
+        "STEM"
+      ],
+      "final_types": [
+        "STEM",
+        "SUFF"
+      ],
+      "transitions": {
+        "HYPN": [
+          "STEM"
+        ],
+        "STEM": [
+          "HYPN",
+          "SUFF"
+        ],
+        "SUFF": [
+          "HYPN",
+          "SUFF"
+        ]
+      },
+      "counts": {
+        "words": 4988,
+        "morphemes": 10695,
+        "types": {
+          "HYPN": 81,
+          "STEM": 5069,
+          "SUFF": 5545
+        },
+        "initial": {
+          "STEM": 4988
+        },
+        "final": {
+          "STEM": 1112,
+          "SUFF": 3876
+        },
+        "transitions": {
+          "HYPN": {
+            "STEM": 81
+          },
+          "STEM": {
+            "HYPN": 1,
+            "SUFF": 3956
+          },
+          "SUFF": {
+            "HYPN": 80,
+            "SUFF": 1589
+          }
+        }
+      }
+    },
+    "slv": {
+      "morpheme_types": [
+        "END",
+        "INTERFIX",
+        "PREF",
+        "STEM",
+        "SUFF"
+      ],
+      "initial_types": [
+        "PREF",
+        "STEM"
+      ],
+      "final_types": [
+        "END",
+        "STEM",
+        "SUFF"
+      ],
+      "transitions": {
+        "END": [],
+        "INTERFIX": [
+          "INTERFIX",
+          "STEM"
+        ],
+        "PREF": [
+          "PREF",
+          "STEM"
+        ],
+        "STEM": [
+          "END",
+          "INTERFIX",
+          "STEM",
+          "SUFF"
+        ],
+        "SUFF": [
+          "END",
+          "INTERFIX",
+          "STEM",
+          "SUFF"
+        ]
+      },
+      "counts": {
+        "words": 1548,
+        "morphemes": 5137,
+        "types": {
+          "END": 796,
+          "INTERFIX": 102,
+          "PREF": 549,
+          "STEM": 1672,
+          "SUFF": 2018
+        },
+        "initial": {
+          "PREF": 498,
+          "STEM": 1050
+        },
+        "final": {
+          "END": 796,
+          "STEM": 195,
+          "SUFF": 557
+        },
+        "transitions": {
+          "END": {},
+          "INTERFIX": {
+            "INTERFIX": 1,
+            "STEM": 101
+          },
+          "PREF": {
+            "PREF": 51,
+            "STEM": 498
+          },
+          "STEM": {
+            "END": 127,
+            "INTERFIX": 92,
+            "STEM": 15,
+            "SUFF": 1243
+          },
+          "SUFF": {
+            "END": 669,
+            "INTERFIX": 9,
+            "STEM": 8,
+            "SUFF": 775
+          }
+        }
+      }
+    },
+    "ssw": {
+      "morpheme_types": [
+        "X"
+      ],
+      "initial_types": [
+        "X"
+      ],
+      "final_types": [
+        "X"
+      ],
+      "transitions": {
+        "X": [
+          "X"
+        ]
+      },
+      "counts": {
+        "words": 3999,
+        "morphemes": 9433,
+        "types": {
+          "X": 9433
+        },
+        "initial": {
+          "X": 3999
+        },
+        "final": {
+          "X": 3999
+        },
+        "transitions": {
+          "X": {
+            "X": 5434
+          }
+        }
+      }
+    },
+    "swe": {
+      "morpheme_types": [
+        "LINK",
+        "PREF",
+        "ROOT",
+        "SUFF",
+        "UNKNOWN"
+      ],
+      "initial_types": [
+        "PREF",
+        "ROOT",
+        "SUFF",
+        "UNKNOWN"
+      ],
+      "final_types": [
+        "LINK",
+        "PREF",
+        "ROOT",
+        "SUFF",
+        "UNKNOWN"
+      ],
+      "transitions": {
+        "LINK": [
+          "LINK",
+          "PREF",
+          "ROOT",
+          "SUFF",
+          "UNKNOWN"
+        ],
+        "PREF": [
+          "PREF",
+          "ROOT",
+          "SUFF",
+          "UNKNOWN"
+        ],
+        "ROOT": [
+          "LINK",
+          "PREF",
+          "ROOT",
+          "SUFF",
+          "UNKNOWN"
+        ],
+        "SUFF": [
+          "LINK",
+          "PREF",
+          "ROOT",
+          "SUFF",
+          "UNKNOWN"
+        ],
+        "UNKNOWN": [
+          "LINK",
+          "PREF",
+          "ROOT",
+          "SUFF",
+          "UNKNOWN"
+        ]
+      },
+      "counts": {
+        "words": 10020,
+        "morphemes": 26011,
+        "types": {
+          "LINK": 1571,
+          "PREF": 1546,
+          "ROOT": 14978,
+          "SUFF": 6958,
+          "UNKNOWN": 958
+        },
+        "initial": {
+          "PREF": 1225,
+          "ROOT": 8739,
+          "SUFF": 1,
+          "UNKNOWN": 55
+        },
+        "final": {
+          "LINK": 1482,
+          "PREF": 1,
+          "ROOT": 3933,
+          "SUFF": 4582,
+          "UNKNOWN": 22
+        },
+        "transitions": {
+          "LINK": {
+            "LINK": 20,
+            "PREF": 3,
+            "ROOT": 58,
+            "SUFF": 7,
+            "UNKNOWN": 1
+          },
+          "PREF": {
+            "PREF": 60,
+            "ROOT": 1473,
+            "SUFF": 3,
+            "UNKNOWN": 9
+          },
+          "ROOT": {
+            "LINK": 1227,
+            "PREF": 145,
+            "ROOT": 3516,
+            "SUFF": 5544,
+            "UNKNOWN": 613
+          },
+          "SUFF": {
+            "LINK": 316,
+            "PREF": 52,
+            "ROOT": 459,
+            "SUFF": 1304,
+            "UNKNOWN": 245
+          },
+          "UNKNOWN": {
+            "LINK": 8,
+            "PREF": 61,
+            "ROOT": 733,
+            "SUFF": 99,
+            "UNKNOWN": 35
+          }
+        }
+      }
+    },
+    "xal": {
+      "morpheme_types": [
+        "STEM",
+        "SUFF"
+      ],
+      "initial_types": [
+        "STEM"
+      ],
+      "final_types": [
+        "STEM",
+        "SUFF"
+      ],
+      "transitions": {
+        "STEM": [
+          "SUFF"
+        ],
+        "SUFF": [
+          "STEM",
+          "SUFF"
+        ]
+      },
+      "counts": {
+        "words": 7438,
+        "morphemes": 20163,
+        "types": {
+          "STEM": 7441,
+          "SUFF": 12722
+        },
+        "initial": {
+          "STEM": 7438
+        },
+        "final": {
+          "STEM": 504,
+          "SUFF": 6934
+        },
+        "transitions": {
+          "STEM": {
+            "SUFF": 6937
+          },
+          "SUFF": {
+            "STEM": 3,
+            "SUFF": 5785
+          }
+        }
+      }
+    },
+    "xho": {
+      "morpheme_types": [
+        "X"
+      ],
+      "initial_types": [
+        "X"
+      ],
+      "final_types": [
+        "X"
+      ],
+      "transitions": {
+        "X": [
+          "X"
+        ]
+      },
+      "counts": {
+        "words": 8563,
+        "morphemes": 28859,
+        "types": {
+          "X": 28859
+        },
+        "initial": {
+          "X": 8563
+        },
+        "final": {
+          "X": 8563
+        },
+        "transitions": {
+          "X": {
+            "X": 20296
+          }
+        }
+      }
+    },
+    "zul": {
+      "morpheme_types": [
+        "X"
+      ],
+      "initial_types": [
+        "X"
+      ],
+      "final_types": [
+        "X"
+      ],
+      "transitions": {
+        "X": [
+          "X"
+        ]
+      },
+      "counts": {
+        "words": 8977,
+        "morphemes": 31644,
+        "types": {
+          "X": 31644
+        },
+        "initial": {
+          "X": 8977
+        },
+        "final": {
+          "X": 8977
+        },
+        "transitions": {
+          "X": {
+            "X": 22667
+          }
+        }
+      }
+    }
+  }
+}

@@ -8,10 +8,13 @@ from transformers import (
 )
 
 from pathlib import Path
+from hashlib import sha256
+from tempfile import TemporaryDirectory
 import pandas as pd
 import numpy as np
 import sys
 
+from decode_bmes import emission_log_probs
 from morph_base import MorphBase
 
 
@@ -43,9 +46,10 @@ class MorphBERT(MorphBase):
         return self.config["model_name"]
 
     def _load_data_for_hf(self, file_path: Path) -> Dataset:
-        data = {"tokens": [], "labels": [], "lemmas": [], "languages": []}
+        data = {"tokens": [], "labels": [], "lemmas": [], "languages": [], "decoding_languages": []}
 
-        for language, lemma, parsing in self._read_rows(file_path):
+        for language, lemma, parsing, decoding_language in self._read_rows(file_path, with_decoding_language=True):
+            self._allowed_types_for_language(decoding_language)
             tokens = list(lemma)
             bmes = self._convert2bmes(parsing)
 
@@ -65,6 +69,7 @@ class MorphBERT(MorphBase):
             data["labels"].append(bmes)
             data["lemmas"].append(lemma)
             data["languages"].append(language)
+            data["decoding_languages"].append(decoding_language)
 
         return Dataset.from_dict(data)
 
@@ -103,13 +108,29 @@ class MorphBERT(MorphBase):
         exp = np.exp(shifted)
         return exp / np.sum(exp, axis=-1, keepdims=True)
 
-    def _reconstruct_tags(self, predictions, dataset_with_word_ids, original_dataset, *, topk_scores=None):
+    def _allocate_char_log_probs(self, lemmas: list[str]) -> tuple[np.ndarray, np.ndarray] | None:
+        if not self.save_char_log_probs:
+            return None
+        offsets = np.zeros(len(lemmas) + 1, dtype=np.int64)
+        np.cumsum([len(lemma) for lemma in lemmas], dtype=np.int64, out=offsets[1:])
+        values = np.empty((int(offsets[-1]), len(self.label_list)), dtype=np.float32)
+        return values, offsets
+
+    def _reconstruct_tags(
+        self, predictions, dataset_with_word_ids, original_dataset,
+        *, topk_scores=None, char_log_probs_buffer=None,
+    ):
         final_text_outputs = []
+        if char_log_probs_buffer is not None:
+            values, offsets = char_log_probs_buffer
+            if len(predictions) != len(offsets) - 1:
+                raise ValueError("The number of predictions does not match the number of input words.")
 
         for i, token_logits in enumerate(predictions):
             word_ids = dataset_with_word_ids[i]["word_ids"]
-            original_tokens = original_dataset[i]["tokens"]
-            lemma_str = original_dataset[i]["lemmas"]
+            original_row = original_dataset[i]
+            original_tokens = original_row["tokens"]
+            lemma_str = original_row["lemmas"]
 
             num_source_tokens = len(original_tokens)
             token_probs = self._softmax(token_logits)
@@ -130,8 +151,13 @@ class MorphBERT(MorphBase):
 
             prefix_length = int(self.use_lemma) + int(self.use_language)
             probs_to_decode = np.asarray(reconstructed_probs[prefix_length:])
+            if char_log_probs_buffer is not None and lemma_str:
+                values[offsets[i]:offsets[i + 1]] = emission_log_probs(probs_to_decode)
             tags_to_parse = self._decode_valid_bmes(
-                probs_to_decode, len(lemma_str), topk_scores=topk_scores
+                probs_to_decode, len(lemma_str), topk_scores=topk_scores,
+                language=original_row.get(
+                    "decoding_languages", original_row.get("languages")
+                ),
             )
 
             final_text_outputs.append(
@@ -140,12 +166,21 @@ class MorphBERT(MorphBase):
 
         return final_text_outputs
 
-    def _make_unlabeled_dataset(self, lemmas: list[str], languages: list[str] | None = None) -> Dataset:
+    def _make_unlabeled_dataset(
+        self, lemmas: list[str], languages: list[str] | None = None,
+        *, decoding_languages: list[str] | None = None,
+    ) -> Dataset:
         if self.use_language and (
             languages is None or len(languages) != len(lemmas) or not all(languages)
         ):
             raise ValueError("With use_language=True, provide one non-empty language code per lemma.")
-        data_dict = {"tokens": [], "labels": [], "lemmas": []}
+        if decoding_languages is None:
+            decoding_languages = languages if self.use_language else [None] * len(lemmas)
+        if len(decoding_languages) != len(lemmas):
+            raise ValueError("Provide one decoding language per lemma.")
+        for language in decoding_languages:
+            self._allowed_types_for_language(language)
+        data_dict = {"tokens": [], "labels": [], "lemmas": [], "decoding_languages": []}
         dummy_tag = self.label_list[0]
 
         for i, lemma in enumerate(lemmas):
@@ -163,10 +198,13 @@ class MorphBERT(MorphBase):
             data_dict["tokens"].append(tokens)
             data_dict["labels"].append(dummy_labels)
             data_dict["lemmas"].append(lemma)
+            data_dict["decoding_languages"].append(decoding_languages[i])
 
         return Dataset.from_dict(data_dict)
 
-    def _predict_dataset(self, dataset: Dataset, *, topk_scores=None) -> list[str] | list[list[str]]:
+    def _predict_dataset(
+        self, dataset: Dataset, *, topk_scores=None, char_log_probs_buffer=None
+    ) -> list[str] | list[list[str]]:
         tokenized_dataset = dataset.map(
             self._tokenize_and_align_labels,
             batched=True,
@@ -186,7 +224,44 @@ class MorphBERT(MorphBase):
             tokenized_dataset,
             dataset,
             topk_scores=topk_scores,
+            char_log_probs_buffer=char_log_probs_buffer,
         )
+
+    def _save_predictions(self, frame: pd.DataFrame, output_file: Path, char_log_probs_buffer):
+        if char_log_probs_buffer is None:
+            frame.to_csv(output_file, index=False)
+            return
+
+        values, offsets = char_log_probs_buffer
+        arrays = {
+            "char_log_probs": values,
+            "offsets": offsets,
+            "labels": np.asarray(self.label_list, dtype=str),
+            "input_text": np.asarray(frame["input_text"].tolist(), dtype=str),
+        }
+        if "language" in frame:
+            arrays["language"] = np.asarray(frame["language"].tolist(), dtype=str)
+        if "decoding_language" in frame:
+            arrays["decoding_language"] = np.asarray(frame["decoding_language"].tolist(), dtype=str)
+
+        archive_file = output_file.with_suffix(".char_log_probs.npz")
+        with TemporaryDirectory(dir=output_file.parent, prefix=".char_log_probs-") as temp_dir:
+            staged_csv = Path(temp_dir) / "predictions.csv"
+            staged_archive = Path(temp_dir) / "char_log_probs.npz"
+            frame.to_csv(staged_csv, index=False)
+            digest = sha256()
+            with staged_csv.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(block)
+            arrays["csv_sha256"] = np.asarray(digest.hexdigest())
+            np.savez_compressed(staged_archive, **arrays)
+
+            # Publish both outputs after writing them successfully. A stopped
+            # run between the renames leaves the CSV without a stale archive.
+            archive_file.unlink(missing_ok=True)
+            staged_csv.replace(output_file)
+            staged_archive.replace(archive_file)
+        print(f"Character log probabilities saved to: {archive_file}")
 
     def train(self, train_file: Path, output_dir: Path, pretrained_dir: Path | str | None = None):
         train_file = Path(train_file)
@@ -248,12 +323,16 @@ class MorphBERT(MorphBase):
         self.load_for_inference(model_dir)
 
         test_dataset = self._load_data_for_hf(test_file)
+        lemmas = test_dataset["lemmas"]
+        char_log_probs_buffer = self._allocate_char_log_probs(lemmas)
         topk_scores = [] if self.top_k > 1 else None
-        predicted_text = self._predict_dataset(test_dataset, topk_scores=topk_scores)
+        predicted_text = self._predict_dataset(
+            test_dataset, topk_scores=topk_scores, char_log_probs_buffer=char_log_probs_buffer
+        )
 
         prefix_length = int(self.use_lemma) + int(self.use_language)
         test_df = pd.DataFrame({
-            "input_text": test_dataset["lemmas"],
+            "input_text": lemmas,
             "target_text": [
                 self._convert2parsing(p['lemmas'], p['labels'][prefix_length:])
                 for p in test_dataset
@@ -262,7 +341,8 @@ class MorphBERT(MorphBase):
         })
         if self.use_language:
             test_df.insert(0, "language", test_dataset["languages"])
-        test_df.to_csv(predicted_file, index=False)
+            test_df.insert(1, "decoding_language", test_dataset["decoding_languages"])
+        self._save_predictions(test_df, predicted_file, char_log_probs_buffer)
 
         metrics = self._measure_quality(test_df.target_text.to_list(), predicted_text)
         print("Metrics:", metrics)
@@ -290,11 +370,17 @@ class MorphBERT(MorphBase):
             per_device_eval_batch_size=256
         )
 
-    def predict_batch(self, lemmas: list[str], languages: list[str] | None = None) -> list[str] | list[list[str]]:
+    def predict_batch(
+        self, lemmas: list[str], languages: list[str] | None = None,
+        *, decoding_languages: list[str] | None = None,
+    ) -> list[str] | list[list[str]]:
+        """languages controls the input; decoding_languages optionally selects type constraints."""
         if not hasattr(self, 'model'):
             raise RuntimeError("Model not loaded. Call load_for_inference(model_dir) first.")
 
-        dataset = self._make_unlabeled_dataset(lemmas, languages=languages)
+        dataset = self._make_unlabeled_dataset(
+            lemmas, languages=languages, decoding_languages=decoding_languages
+        )
         return self._predict_dataset(dataset)
 
     def predict_file(self, input_file: str | Path, output_file: str | Path | None = None,
@@ -305,12 +391,16 @@ class MorphBERT(MorphBase):
             self.load_for_inference(model_dir)
 
         input_file = Path(input_file)
-        rows = list(self._read_rows(input_file, labeled=False))
+        rows = list(self._read_rows(input_file, labeled=False, with_decoding_language=True))
         lemmas = [row[1] for row in rows]
         languages = [row[0] for row in rows] if self.use_language else None
-        dataset = self._make_unlabeled_dataset(lemmas, languages=languages)
+        decoding_languages = [row[3] for row in rows]
+        dataset = self._make_unlabeled_dataset(lemmas, languages=languages, decoding_languages=decoding_languages)
+        char_log_probs_buffer = self._allocate_char_log_probs(lemmas)
         topk_scores = [] if self.top_k > 1 else None
-        predicted_text = self._predict_dataset(dataset, topk_scores=topk_scores)
+        predicted_text = self._predict_dataset(
+            dataset, topk_scores=topk_scores, char_log_probs_buffer=char_log_probs_buffer
+        )
 
         if output_file is None:
             output_file = input_file.with_suffix(".predicted.csv")
@@ -323,6 +413,7 @@ class MorphBERT(MorphBase):
         })
         if self.use_language:
             result_df.insert(0, "language", languages)
-        result_df.to_csv(output_file, index=False)
+            result_df.insert(1, "decoding_language", decoding_languages)
+        self._save_predictions(result_df, output_file, char_log_probs_buffer)
 
         return predicted_text

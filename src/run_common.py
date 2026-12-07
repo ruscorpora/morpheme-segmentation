@@ -71,6 +71,7 @@ def make_model(args: argparse.Namespace) -> MorphBase:
         use_language=args.use_language,
         full_set=args.full_set,
         top_k=args.top_k,
+        save_char_log_probs=getattr(args, "save_char_log_probs", False),
     )
 
 

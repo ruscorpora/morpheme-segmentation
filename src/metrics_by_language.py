@@ -3,6 +3,8 @@
 
 Положите скрипт в src/ рядом с morph_base.py и decode_bmes.py.
 Передайте --top_k K для расчёта WordAccuracy@K по predicted_text_topk.
+Тип X только в target_text допускает любой предсказанный тип морфемы.
+Границы морфем и все остальные типы по-прежнему должны совпадать.
 """
 
 import argparse
@@ -12,6 +14,56 @@ from pathlib import Path
 import pandas as pd
 
 from morph_base import MorphBase
+
+
+class XWildcardMorphBase(MorphBase):
+    """Метрики MorphBase с неизвестным типом X в эталонной разметке."""
+
+    @staticmethod
+    def _f_measure(targets, predicted, SE):
+        # Маскируем только тип в соответствующих позициях предсказания.
+        # BMES сохраняется: неверная граница остаётся ошибкой. Не обрезаем
+        # предсказание через zip, чтобы учитывать лишние символы.
+        masked_predicted = []
+        for target, prediction in zip(targets, predicted):
+            masked_predicted.append([
+                label.split("-", 1)[0] + "-X"
+                if i < len(target) and target[i].partition("-")[2] == "X"
+                else label
+                for i, label in enumerate(prediction)
+            ])
+        return MorphBase._f_measure(targets, masked_predicted, SE)
+
+    @staticmethod
+    def _parsing_matches(target: str, prediction: str) -> bool:
+        """Сравнить полные разборы, разрешая X только со стороны target."""
+        if target == prediction:
+            return True
+        target_parts = target.split("/")
+        predicted_parts = prediction.split("/")
+        if len(target_parts) != len(predicted_parts):
+            return False
+        for gold, pred in zip(target_parts, predicted_parts):
+            if ":" not in gold or ":" not in pred:
+                return False
+            gold_text, gold_type = gold.rsplit(":", 1)
+            pred_text, pred_type = pred.rsplit(":", 1)
+            if gold_text != pred_text or (gold_type != "X" and gold_type != pred_type):
+                return False
+        return True
+
+    @staticmethod
+    def word_accuracy_at_k(targets, predicted_topk, k):
+        if not isinstance(k, int) or k < 1:
+            raise ValueError("k must be a positive integer.")
+        if len(targets) != len(predicted_topk):
+            raise ValueError("targets and predicted_topk must have the same length.")
+        correct = sum(
+            any(XWildcardMorphBase._parsing_matches(target, candidate)
+                for candidate in candidates[:k])
+            for target, candidates in zip(targets, predicted_topk)
+        )
+        return correct / len(targets) if targets else 0.0
 
 
 def calculate_metrics(frame: pd.DataFrame, top_k: int = 1) -> pd.DataFrame:
@@ -30,7 +82,7 @@ def calculate_metrics(frame: pd.DataFrame, top_k: int = 1) -> pd.DataFrame:
             raise ValueError(f"В столбце {column!r} есть пустые значения.")
 
     # Для оценки готового CSV достаточно задать режим расчёта метрик.
-    evaluator = MorphBase.__new__(MorphBase)
+    evaluator = XWildcardMorphBase.__new__(XWildcardMorphBase)
     evaluator.top_k = top_k
     rows = []
     for language, group in frame.groupby("language", sort=True):

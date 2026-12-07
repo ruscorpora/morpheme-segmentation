@@ -7,11 +7,18 @@ from collections import defaultdict
 from math import exp
 import numpy as np
 import pandas as pd
-
-from decode_bmes import decode_valid_bmes, decode_valid_bmes_topk
+import os.path
+from decode_bmes import load_morpheme_rules, decode_valid_bmes, decode_valid_bmes_topk
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
+MORPHEME_RULES_PATH = "data/morpheme_rules.json"
+if os.path.isfile(MORPHEME_RULES_PATH):
+    RULES_BY_LANGUAGE = load_morpheme_rules(MORPHEME_RULES_PATH)
+else:
+    RULES_BY_LANGUAGE = {}
+
 
 class SplitMode(Enum):
     SPLIT_BY_FORM = "form"
@@ -19,26 +26,29 @@ class SplitMode(Enum):
     SPLIT_BY_ROOTS = "roots"
     SPLIT_BY_RANDOM = "random"
 
+
 class MorphBase:
     """
     Base class for Morphological Segmentation models.
     Handles configuration, data utilities, and metrics.
     """
+
     def __init__(
-        self,
-        model_config_name: str,
-        dataset_config_name: str,
-        models_config_path: str = "src/models.json",
-        datasets_config_path: str = "src/datasets.json",
-        num_epochs: int = 30,
-        outputs_dir: str = "models",
-        data_dir: str = "data",
-        results_dir: str = "results",
-        use_lemma: bool = False,
-        full_set: bool = False,
-        mode: SplitMode = SplitMode.SPLIT_BY_RANDOM,
-        use_language: bool = False,
-        top_k: int = 1,
+            self,
+            model_config_name: str,
+            dataset_config_name: str,
+            models_config_path: str = "src/models.json",
+            datasets_config_path: str = "src/datasets.json",
+            num_epochs: int = 30,
+            outputs_dir: str = "models",
+            data_dir: str = "data",
+            results_dir: str = "results",
+            use_lemma: bool = False,
+            full_set: bool = False,
+            mode: SplitMode = SplitMode.SPLIT_BY_RANDOM,
+            use_language: bool = False,
+            top_k: int = 1,
+            save_char_log_probs: bool = False,
     ):
         self.model_config_name = model_config_name
         self.dataset_config_name = dataset_config_name
@@ -53,6 +63,7 @@ class MorphBase:
         if not isinstance(top_k, int) or top_k < 1:
             raise ValueError("top_k must be a positive integer.")
         self.top_k = top_k
+        self.save_char_log_probs = save_char_log_probs
 
         try:
             with open(models_config_path, "r") as f:
@@ -71,15 +82,47 @@ class MorphBase:
         self.config = {**model_conf, **dataset_conf}
         if self.use_language and self.config.get("model_type") not in {"bert", "xlmroberta"}:
             raise ValueError("--use_language is supported only for BERT-like models.")
-        
+        if self.save_char_log_probs and self.config.get("model_type") not in {"bert", "xlmroberta"}:
+            raise ValueError("--save_char_log_probs is supported only for BERT-like models.")
+
+        self.allowed_morpheme_types = self.config.get("allowed_morpheme_types")
+        if self.allowed_morpheme_types is not None:
+            if not self.use_language:
+                raise ValueError("allowed_morpheme_types requires --use_language.")
+            if not isinstance(self.allowed_morpheme_types, dict) or not self.allowed_morpheme_types:
+                raise ValueError("allowed_morpheme_types must be a non-empty language-to-types object.")
+            for language, types in self.allowed_morpheme_types.items():
+                if (
+                        not isinstance(language, str) or not language.strip()
+                        or not isinstance(types, list) or not types
+                        or any(not isinstance(t, str) or not t.strip() or t != t.strip() for t in types)
+                ):
+                    raise ValueError(
+                        "allowed_morpheme_types must map language codes to non-empty lists of type names."
+                    )
+            self.allowed_morpheme_types = {
+                language: frozenset(types)
+                for language, types in self.allowed_morpheme_types.items()
+            }
+
         self.label_list = None
         self.label_to_id = None
 
     def _lemma_suffix(self):
         return "with_lemma" if self.use_lemma else "no_lemma"
 
-    def _read_rows(self, file_path: Path, labeled: bool = True):
-        """Yield (language, lemma, parsing); language is None in the old format."""
+    def _allowed_types_for_language(self, language: str | None):
+        if self.allowed_morpheme_types is None:
+            return None
+        if language not in self.allowed_morpheme_types:
+            raise ValueError(
+                f"No allowed_morpheme_types configured for language {language!r}. "
+                "Add this language to the dataset configuration."
+            )
+        return self.allowed_morpheme_types[language]
+
+    def _read_rows(self, file_path: Path, labeled: bool = True, *, with_decoding_language: bool = False):
+        """Optionally append the decoding language from column 4 (defaults to column 1)."""
         with open(file_path, "r", encoding="utf-8") as f:
             for line_number, line in enumerate(f, 1):
                 if not line.strip():
@@ -88,17 +131,22 @@ class MorphBase:
                 offset = int(self.use_language)
                 required_columns = offset + (2 if labeled else 1)
                 if self.use_language and (
-                    len(parts) < required_columns or not all(parts[:required_columns])
+                        len(parts) < required_columns or not all(parts[:required_columns])
                 ):
                     expected = "language<TAB>lemma<TAB>parsing" if labeled else "language<TAB>lemma"
                     raise ValueError(f"{file_path}:{line_number}: expected {expected}.")
                 if len(parts) < required_columns:
                     continue
-                yield (
+                row = (
                     parts[0] if self.use_language else None,
                     parts[offset],
                     parts[offset + 1] if labeled else None,
                 )
+                if with_decoding_language:
+                    decoding_language = parts[3] if self.use_language and len(parts) > 3 else row[0]
+                    yield (*row, decoding_language)
+                else:
+                    yield row
 
     def _read_pairs(self, file_path: Path):
         """Generator that yields (lemma, parsing) tuples from a file."""
@@ -124,7 +172,7 @@ class MorphBase:
             if ":" not in m:
                 continue
             m_str, m_type = m.rsplit(":", 1)
-            
+
             if len(m_str) == 1:
                 bmes.append(f"S-{m_type}")
             else:
@@ -176,50 +224,64 @@ class MorphBase:
 
         if self.full_set:
             unique_types |= {"PREF", "ROOT", "SUFF", "END", "HYPN", "POST", "LINK"}
-        
+
         sorted_types = sorted(list(unique_types))
         custom_labels = []
         if self.use_lemma or self.use_language:
-            custom_labels.append("0") # Label for auxiliary BERT inputs: lemma and language
+            custom_labels.append("0")  # Label for auxiliary BERT inputs: lemma and language
 
-        
         for mtype in sorted_types:
             custom_labels.extend(
                 [f"B-{mtype}", f"M-{mtype}", f"E-{mtype}", f"S-{mtype}"]
             )
-        
+
         self.label_list = custom_labels
         self.label_to_id = {l: i for i, l in enumerate(self.label_list)}
         print(f"Detected {len(sorted_types)} unique morpheme types. Total labels: {len(self.label_list)}")
 
     def _decode_valid_bmes(
-        self,
-        probs: np.ndarray,
-        length: int,
-        *,
-        topk_scores: list[list[dict[str, float]]] | None = None,
+            self,
+            probs: np.ndarray,
+            length: int,
+            *,
+            topk_scores: list[list[dict[str, float]]] | None = None,
+            language: str | None = None,
     ) -> list[str] | list[list[str]]:
+        if language in RULES_BY_LANGUAGE:
+            morpheme_rules = RULES_BY_LANGUAGE[language]
+            allowed_types = None
+        else:
+            morpheme_rules = None
+            allowed_types = self._allowed_types_for_language(language)
         if self.top_k > 1:
             log_scores = [] if topk_scores is not None else None
             paths = decode_valid_bmes_topk(
                 probs, self.label_list, self.top_k, length, self.label_to_id,
                 log_scores=log_scores,
+                allowed_morpheme_types=allowed_types,
+                morpheme_rules=morpheme_rules
             )
             if topk_scores is not None:
                 topk_scores.append([
-                    {"log_score": score, "confidence": exp(score / length)}
+                    {"confidence": exp(score / length)}
                     for score in log_scores
                 ])
             return paths
-        return decode_valid_bmes(probs, self.label_list, length, self.label_to_id)
+        return decode_valid_bmes(
+            probs, self.label_list, length, self.label_to_id,
+            allowed_morpheme_types=allowed_types,
+            morpheme_rules=morpheme_rules
+        )
 
     def _convert_prediction(self, lemma: str, bmes: list) -> str | list[str]:
         if self.top_k > 1:
             return [self._convert2parsing(lemma, path) for path in bmes]
+        if lemma and not bmes:
+            return "FAILED"
         return self._convert2parsing(lemma, bmes)
 
     def _prediction_columns(
-        self, predicted: list, *, topk_scores: list[list[dict[str, float]]] | None = None
+            self, predicted: list, *, topk_scores: list[list[dict[str, float]]] | None = None
     ) -> dict:
         if self.top_k == 1:
             return {"predicted_text": predicted}
@@ -294,13 +356,13 @@ class MorphBase:
     def _save_metrics(metrics, results_dir: Path):
         results_dir.mkdir(parents=True, exist_ok=True)
         metrics_file = results_dir / "metrics.json"
-        
+
         if metrics_file.exists():
             with open(metrics_file, "r") as f:
                 metrics_data = json.load(f)
         else:
             metrics_data = defaultdict(list)
-            
+
         for k, v in metrics.items():
             metrics_data.setdefault(k, []).append(v)
 
